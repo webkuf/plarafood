@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- v4.5 PWA: bisa diinstal di HP (ikon di layar utama, buka seperti aplikasi) -->
+<meta name="theme-color" content="#E84118">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Plara Food">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <title>Pesan Online - Undanganplara Food</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -50,19 +59,23 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 .dashcard h3{font-size:16px;margin-bottom:8px}
 .dashcard p{font-size:13px;color:#555;line-height:1.6}
 .sumrow{display:flex;gap:10px}
-.sumrow .dashcard{flex:1;text-align:center}
+.sumrow .dashcard{flex:1;text-align:center;min-width:0}
 .sumrow b{font-size:22px;color:#E84118;display:block}
+/* Baris Admin (tanggal, nama, QRIS, harga/stok/gambar): boleh melipat ke bawah
+   di layar HP supaya tidak meluber melewati tepi layar (itu yang bikin
+   header kelihatan kepotong). Input boleh mengecil (min-width:0). */
+.frow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.frow input,.frow select{flex:1 1 120px;min-width:0}
+.frow .btn{flex:0 0 auto}
 
 @media (min-width:768px){ .grid{grid-template-columns:1fr 1fr;max-width:900px;margin:0 auto} .dash{max-width:900px;margin:0 auto} .sheet{max-width:640px;margin:0 auto} header h1{font-size:26px} }
+@media (max-width:480px){ .sumrow b{font-size:19px} .dashcard{padding:12px} .dashcard h3{font-size:15px} }
 .qrisbox{text-align:center;padding:12px;border:1px dashed #E84118;border-radius:12px;margin-top:10px}
 .qrisbox img{max-width:240px;width:100%;border-radius:8px}
 </style>
 </head>
 <body>
-<header>
-<h1 id="toko">Undanganplara Food</h1>
-<p>Pesan online, tanpa antre WA. Pilih menu, checkout, pesanan langsung masuk ke Spreadsheet.</p>
-</header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><h1 id="toko">Undanganplara Food</h1><p>Pesan online, tanpa antre WA. Pilih menu, checkout, pesanan langsung masuk ke Spreadsheet.</p></div><button class="btn" id="btnInstall" style="display:none;width:auto;margin-top:4px;padding:8px 12px;flex:0 0 auto;background:#fff;color:#E84118">Install App</button></div></header>
 <div id="orderView">
 <div class="tabs" id="tabs">
 <button class="active" data-cat="Semua">Semua</button>
@@ -77,7 +90,7 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 </div>
 <div style="text-align:center;padding:18px 0 0"><button id="footerAdmin" style="background:none;border:0;color:#bbb;font-size:12px;cursor:pointer;text-decoration:underline">Login Admin</button></div>
 </div>
-<div id="adminView" class="hidden"><div class="dash" id="adminLogin"><div class="dashcard"><h3>Login Dashboard Admin</h3><p style="font-size:13px;color:#888">Masukkan username dan password admin.</p><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Username</label><input id="adminUser" placeholder="Username" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Password</label><input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><p id="adminLoginErr" style="color:#E84118;font-size:13px;margin-top:8px"></p><button class="btn" id="btnAdminLogin">Masuk Admin</button></div></div><div class="dash hidden" id="adminContent"><div style="margin-bottom:2px"><button class="btn ghost" id="btnKembaliPesan" style="width:auto;padding:8px 14px;margin-top:0">← Kembali ke Pesan</button></div><div class="dashcard"><h3>Pesanan per Tanggal</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Yang tampil di bawah ini hanya pesanan di tanggal yang dipilih. Pilih tanggal lain untuk lihat record hari sebelumnya.</p><div style="display:flex;gap:6px"><input type="date" id="dashDate" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:10px"><button class="btn" style="width:auto;margin-top:0;padding:10px 14px" id="btnHariIni">Hari ini</button></div><p id="dashDateLabel" style="font-size:13px;color:#555;margin-top:8px"></p></div><div class="sumrow"><div class="dashcard"><b id="dTotalOrder">0</b>Total Pesanan</div><div class="dashcard"><b id="dTotalItem">0</b>Total Item</div><div class="dashcard"><b id="dTotalOmzet">Rp 0</b>Total Omzet</div></div><div class="dashcard"><h3>Per Alamat (buat yang masak)</h3><div id="dAlamat"></div></div><div class="dashcard"><h3>Per Produk</h3><div id="dProduk"></div></div><div class="dashcard"><h3>Kelola Menu - Ubah Harga, Stok & Gambar</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Ubah harga lalu klik Simpan Harga. Isi stok lalu klik Simpan Stok — stok berkurang otomatis tiap ada pesanan masuk, kalau habis pembeli tidak bisa pesan. Kosongkan stok kalau tidak mau dibatasi. Pilih foto baru lalu klik Simpan Gambar, foto otomatis tersimpan ke Google Drive dan langsung tampil di menu.</p><div id="dMenu"></div></div><div class="dashcard"><h3>Kelola Nama Pembeli</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Nama per tujuan kirim. PLTU punya 25 nama (muncul sebagai dropdown di checkout), SDIT Adzkia masih kosong jadi pembeli ketik sendiri. Tambah nama di sini, langsung muncul di checkout.</p><div style="display:flex;gap:6px;margin-top:6px"><select id="namaDest" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><option>PLTU Palabuhanratu</option><option>SDIT Adzkia Palabuhanratu</option></select><input id="namaBaru" placeholder="Nama baru..." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnTambahNama">Tambah</button></div><small id="stNama" style="color:#888"></small><div id="dNama" style="margin-top:8px"></div></div><div class="dashcard"><h3>Pesanan Terbaru</h3><div id="dRecent"></div><button class="btn" id="btnRefreshDash">Refresh Dashboard</button></div><div class="dashcard"><h3>Pembayaran QRIS - Upload Kode QR</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Upload gambar kode QRIS di sini. Kalau pembeli pilih bayar QRIS, kode ini yang muncul di checkout.</p><div id="qrisPreview"></div><div style="display:flex;gap:6px;margin-top:6px"><input type="file" id="qrisFile" accept="image/*" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnSimpanQris">Simpan QRIS</button></div><small id="stQris" style="color:#888"></small></div></div></div>
+<div id="adminView" class="hidden"><div class="dash" id="adminLogin"><div class="dashcard"><h3>Login Dashboard Admin</h3><p style="font-size:13px;color:#888">Masukkan username dan password admin.</p><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Username</label><input id="adminUser" placeholder="Username" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Password</label><input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><p id="adminLoginErr" style="color:#E84118;font-size:13px;margin-top:8px"></p><button class="btn" id="btnAdminLogin">Masuk Admin</button></div></div><div class="dash hidden" id="adminContent"><div style="margin-bottom:2px"><button class="btn ghost" id="btnKembaliPesan" style="width:auto;padding:8px 14px;margin-top:0">← Kembali ke Pesan</button></div><div class="dashcard"><h3>Pesanan per Tanggal</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Yang tampil di bawah ini hanya pesanan di tanggal yang dipilih. Pilih tanggal lain untuk lihat record hari sebelumnya.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><input type="date" id="dashDate" style="flex:1 1 140px;min-width:0;padding:10px;border:1px solid #ddd;border-radius:10px"><button class="btn" style="width:auto;margin-top:0;padding:10px 14px;flex:0 0 auto" id="btnHariIni">Hari ini</button></div><p id="dashDateLabel" style="font-size:13px;color:#555;margin-top:8px"></p></div><div class="sumrow"><div class="dashcard"><b id="dTotalOrder">0</b>Total Pesanan</div><div class="dashcard"><b id="dTotalItem">0</b>Total Item</div><div class="dashcard"><b id="dTotalOmzet">Rp 0</b>Total Omzet</div></div><div class="dashcard"><h3>Per Alamat (buat yang masak)</h3><div id="dAlamat"></div></div><div class="dashcard"><h3>Per Produk</h3><div id="dProduk"></div></div><div class="dashcard"><h3>Kelola Menu - Ubah Harga, Stok & Gambar</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Ubah harga lalu klik Simpan Harga. Isi stok lalu klik Simpan Stok — stok berkurang otomatis tiap ada pesanan masuk, kalau habis pembeli tidak bisa pesan. Kosongkan stok kalau tidak mau dibatasi. Pilih foto baru lalu klik Simpan Gambar, foto otomatis tersimpan ke Google Drive dan langsung tampil di menu.</p><div id="dMenu"></div></div><div class="dashcard"><h3>Kelola Nama Pembeli</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Nama per tujuan kirim. PLTU punya 25 nama (muncul sebagai dropdown di checkout), SDIT Adzkia masih kosong jadi pembeli ketik sendiri. Tambah nama di sini, langsung muncul di checkout.</p><div class="frow"><select id="namaDest" style="flex:1 1 120px;padding:8px;border:1px solid #ddd;border-radius:8px"><option>PLTU Palabuhanratu</option><option>SDIT Adzkia Palabuhanratu</option></select><input id="namaBaru" placeholder="Nama baru..." style="flex:1 1 120px;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnTambahNama">Tambah</button></div><small id="stNama" style="color:#888"></small><div id="dNama" style="margin-top:8px"></div></div><div class="dashcard"><h3>Pesanan Terbaru</h3><div id="dRecent"></div><button class="btn" id="btnRefreshDash">Refresh Dashboard</button></div><div class="dashcard"><h3>Pembayaran QRIS - Upload Kode QR</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Upload gambar kode QRIS di sini. Kalau pembeli pilih bayar QRIS, kode ini yang muncul di checkout.</p><div id="qrisPreview"></div><div class="frow"><input type="file" id="qrisFile" accept="image/*" style="flex:1 1 120px;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnSimpanQris">Simpan QRIS</button></div><small id="stQris" style="color:#888"></small></div></div></div>
 <div class="modal" id="modal">
 <div class="sheet">
 <div id="checkoutView">
@@ -152,9 +165,29 @@ var MENU = [
 {id:'M06',kategori:'Minuman',nama:'Alpukat Kocok',harga:10000,deskripsi:'Alpukat kocok.'}
 ];
 var WA_PENJUAL = '6285863643303';
-// v4: frontend statis - API backend Apps Script, dipanggil pakai fetch
-// (tanpa google.script.run, tanpa cookie Google, jadi tidak kena bug multi-login)
 var API_BASE = 'https://script.google.com/macros/s/AKfycbwd0JITI8C9AAT1P2ogXKGmmji8zv8lZe42IeSWnaj9vUy91uzdVUJdI0pC0QsjyJfDnw/exec';
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js').catch(function() {});
+  });
+}
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var b = document.getElementById('btnInstall');
+  if (b) b.style.display = 'block';
+});
+document.addEventListener('click', function(e) {
+  if (e.target && e.target.id === 'btnInstall') {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function() { deferredPrompt = null; document.getElementById('btnInstall').style.display = 'none'; });
+    } else {
+      alert('Buka menu browser (titik tiga) lalu pilih "Instal aplikasi" / "Tambahkan ke Layar Utama".');
+    }
+  }
+});
 function apiGet(action){
   return fetch(API_BASE + '?action=' + action).then(function(r){ return r.json(); });
 }
@@ -246,8 +279,6 @@ function getNama(){
   if(s==='custom'){ return document.getElementById('namaCustom').value.trim(); }
   return s;
 }
-// Daftar nama per tujuan kirim: kalau tujuan punya daftar nama -> dropdown,
-// kalau kosong (misal SDIT Adzkia) -> kolom ketik saja.
 function getNamaList(dest){
   if (NAMES_BY_DEST && NAMES_BY_DEST[dest] && NAMES_BY_DEST[dest].length) return NAMES_BY_DEST[dest];
   if (dest === 'PLTU Palabuhanratu') return NAMA_LIST;
@@ -284,7 +315,6 @@ function getAlamat(){
 function kirimPesanan(){
   var alamat = getAlamat();
   if(!alamat){ alert('Pilih Kirim Ke dulu ya: PLTU, SDIT Adzkia, Ambil Sendiri, atau Lainnya.'); return; }
-  // Cek stok di sisi pembeli (server juga ngecek lagi sebelum simpan)
   var items0 = getItems();
   for(var s=0;s<items0.length;s++){ var mm = findMenu(items0[s].id); if(mm && mm.stok !== null && mm.stok !== undefined){ if(mm.stok <= 0){ alert('Maaf, ' + mm.nama + ' sudah habis.'); return; } if(items0[s].qty > mm.stok){ alert('Stok ' + mm.nama + ' tinggal ' + mm.stok + '.'); return; } } }
   tipe = (alamat==='Ambil Sendiri') ? 'Ambil Sendiri' : 'Antar';
@@ -341,7 +371,6 @@ document.getElementById('cartBar').addEventListener('click', bukaCheckout);
 document.getElementById('btnKirim').addEventListener('click', kirimPesanan);
 document.getElementById('btnLanjut').addEventListener('click', tutupModal);
 document.getElementById('btnLagi').addEventListener('click', resetSemua);
-
 function renderNamaAdmin(){
   var box = document.getElementById('dNama');
   if(!box) return;
@@ -426,10 +455,10 @@ function renderAdminMenu(){
   for(var i=0;i<MENU.length;i++){
     var m = MENU[i];
     html += '<div class="itemline" style="display:block"><b>' + m.nama + '</b><br><small>Harga sekarang: ' + rupiah(m.harga) + '</small><br>';
-    html += '<div style="display:flex;gap:6px;margin-top:6px"><input type="number" id="harga-' + m.id + '" value="' + m.harga + '" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanHarga(\'' + m.id + '\')">Simpan Harga</button></div>';
-    html += '<div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="0" id="stok-' + m.id + '" value="' + ((m.stok === null || m.stok === undefined) ? '' : m.stok) + '" placeholder="Stok (kosong = tanpa batas)" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanStok(\'' + m.id + '\')">Simpan Stok</button></div>';
-    html += '<div style="display:flex;gap:6px;margin-top:6px"><input type="file" id="foto-' + m.id + '" accept="image/*" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanGambar(\'' + m.id + '\')">Simpan Gambar</button></div>';
-    html += '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn ghost" style="width:auto;margin-top:0;padding:8px 12px" onclick="hapusGambar(\'' + m.id + '\')">Hapus Gambar</button><button class="btn ghost" style="width:auto;margin-top:0;padding:8px 12px" onclick="hapusMenu(\'' + m.id + '\')">Hapus Menu</button></div>';
+    html += '<div class="frow"><input type="number" id="harga-' + m.id + '" value="' + m.harga + '" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanHarga(\'' + m.id + '\')">Simpan Harga</button></div>';
+    html += '<div class="frow"><input type="number" min="0" id="stok-' + m.id + '" value="' + ((m.stok === null || m.stok === undefined) ? '' : m.stok) + '" placeholder="Stok (kosong = tanpa batas)" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanStok(\'' + m.id + '\')">Simpan Stok</button></div>';
+    html += '<div class="frow"><input type="file" id="foto-' + m.id + '" accept="image/*" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanGambar(\'' + m.id + '\')">Simpan Gambar</button></div>';
+    html += '<div class="frow"><button class="btn ghost" style="width:auto;margin-top:0;padding:8px 12px" onclick="hapusGambar(\'' + m.id + '\')">Hapus Gambar</button><button class="btn ghost" style="width:auto;margin-top:0;padding:8px 12px" onclick="hapusMenu(\'' + m.id + '\')">Hapus Menu</button></div>';
     html += '<small id="st-' + m.id + '" style="color:#888"></small></div>';
   }
   box.innerHTML = html;

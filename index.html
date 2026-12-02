@@ -76,7 +76,7 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 </div>
 <div style="text-align:center;padding:18px 0 0"><button id="footerAdmin" style="background:none;border:0;color:#bbb;font-size:12px;cursor:pointer;text-decoration:underline">Login Admin</button></div>
 </div>
-<div id="adminView" class="hidden"><div class="dash" id="adminLogin"><div class="dashcard"><h3>Login Dashboard Admin</h3><p style="font-size:13px;color:#888">Masukkan username dan password admin.</p><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Username</label><input id="adminUser" placeholder="Username" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Password</label><input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><p id="adminLoginErr" style="color:#E84118;font-size:13px;margin-top:8px"></p><button class="btn" id="btnAdminLogin">Masuk Admin</button></div></div><div class="dash hidden" id="adminContent"><div style="margin-bottom:2px"><button class="btn ghost" id="btnKembaliPesan" style="width:auto;padding:8px 14px;margin-top:0">← Kembali ke Pesan</button></div><div class="sumrow"><div class="dashcard"><b id="dTotalOrder">0</b>Total Pesanan</div><div class="dashcard"><b id="dTotalItem">0</b>Total Item</div><div class="dashcard"><b id="dTotalOmzet">Rp 0</b>Total Omzet</div></div><div class="dashcard"><h3>Per Alamat (buat yang masak)</h3><div id="dAlamat"></div></div><div class="dashcard"><h3>Per Produk</h3><div id="dProduk"></div></div><div class="dashcard"><h3>Kelola Menu - Ubah Harga & Gambar</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Ubah harga lalu klik Simpan Harga. Pilih foto baru lalu klik Simpan Gambar, foto otomatis tersimpan ke Google Drive dan langsung tampil di menu.</p><div id="dMenu"></div></div><div class="dashcard"><h3>Kelola Nama Pembeli</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Nama per tujuan kirim. PLTU punya 25 nama (muncul sebagai dropdown di checkout), SDIT Adzkia masih kosong jadi pembeli ketik sendiri. Tambah nama di sini, langsung muncul di checkout.</p><div style="display:flex;gap:6px;margin-top:6px"><select id="namaDest" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><option>PLTU Palabuhanratu</option><option>SDIT Adzkia Palabuhanratu</option></select><input id="namaBaru" placeholder="Nama baru..." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnTambahNama">Tambah</button></div><small id="stNama" style="color:#888"></small><div id="dNama" style="margin-top:8px"></div></div><div class="dashcard"><h3>Pesanan Terbaru</h3><div id="dRecent"></div><button class="btn" id="btnRefreshDash">Refresh Dashboard</button></div><div class="dashcard"><h3>Pembayaran QRIS - Upload Kode QR</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Upload gambar kode QRIS di sini. Kalau pembeli pilih bayar QRIS, kode ini yang muncul di checkout.</p><div id="qrisPreview"></div><div style="display:flex;gap:6px;margin-top:6px"><input type="file" id="qrisFile" accept="image/*" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnSimpanQris">Simpan QRIS</button></div><small id="stQris" style="color:#888"></small></div></div></div>
+<div id="adminView" class="hidden"><div class="dash" id="adminLogin"><div class="dashcard"><h3>Login Dashboard Admin</h3><p style="font-size:13px;color:#888">Masukkan username dan password admin.</p><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Username</label><input id="adminUser" placeholder="Username" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Password</label><input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><p id="adminLoginErr" style="color:#E84118;font-size:13px;margin-top:8px"></p><button class="btn" id="btnAdminLogin">Masuk Admin</button></div></div><div class="dash hidden" id="adminContent"><div style="margin-bottom:2px"><button class="btn ghost" id="btnKembaliPesan" style="width:auto;padding:8px 14px;margin-top:0">← Kembali ke Pesan</button></div><div class="dashcard"><h3>Pesanan per Tanggal</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Yang tampil di bawah ini hanya pesanan di tanggal yang dipilih. Pilih tanggal lain untuk lihat record hari sebelumnya.</p><div style="display:flex;gap:6px"><input type="date" id="dashDate" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:10px"><button class="btn" style="width:auto;margin-top:0;padding:10px 14px" id="btnHariIni">Hari ini</button></div><p id="dashDateLabel" style="font-size:13px;color:#555;margin-top:8px"></p></div><div class="sumrow"><div class="dashcard"><b id="dTotalOrder">0</b>Total Pesanan</div><div class="dashcard"><b id="dTotalItem">0</b>Total Item</div><div class="dashcard"><b id="dTotalOmzet">Rp 0</b>Total Omzet</div></div><div class="dashcard"><h3>Per Alamat (buat yang masak)</h3><div id="dAlamat"></div></div><div class="dashcard"><h3>Per Produk</h3><div id="dProduk"></div></div><div class="dashcard"><h3>Kelola Menu - Ubah Harga & Gambar</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Ubah harga lalu klik Simpan Harga. Pilih foto baru lalu klik Simpan Gambar, foto otomatis tersimpan ke Google Drive dan langsung tampil di menu.</p><div id="dMenu"></div></div><div class="dashcard"><h3>Kelola Nama Pembeli</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Nama per tujuan kirim. PLTU punya 25 nama (muncul sebagai dropdown di checkout), SDIT Adzkia masih kosong jadi pembeli ketik sendiri. Tambah nama di sini, langsung muncul di checkout.</p><div style="display:flex;gap:6px;margin-top:6px"><select id="namaDest" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><option>PLTU Palabuhanratu</option><option>SDIT Adzkia Palabuhanratu</option></select><input id="namaBaru" placeholder="Nama baru..." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnTambahNama">Tambah</button></div><small id="stNama" style="color:#888"></small><div id="dNama" style="margin-top:8px"></div></div><div class="dashcard"><h3>Pesanan Terbaru</h3><div id="dRecent"></div><button class="btn" id="btnRefreshDash">Refresh Dashboard</button></div><div class="dashcard"><h3>Pembayaran QRIS - Upload Kode QR</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Upload gambar kode QRIS di sini. Kalau pembeli pilih bayar QRIS, kode ini yang muncul di checkout.</p><div id="qrisPreview"></div><div style="display:flex;gap:6px;margin-top:6px"><input type="file" id="qrisFile" accept="image/*" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnSimpanQris">Simpan QRIS</button></div><small id="stQris" style="color:#888"></small></div></div></div>
 <div class="modal" id="modal">
 <div class="sheet">
 <div id="checkoutView">
@@ -151,6 +151,8 @@ var MENU = [
 {id:'M06',kategori:'Minuman',nama:'Alpukat Kocok',harga:10000,deskripsi:'Alpukat kocok.'}
 ];
 var WA_PENJUAL = '6285863643303';
+// v4: frontend statis - API backend Apps Script, dipanggil pakai fetch
+// (tanpa google.script.run, tanpa cookie Google, jadi tidak kena bug multi-login)
 var API_BASE = 'https://script.google.com/macros/s/AKfycbwd0JITI8C9AAT1P2ogXKGmmji8zv8lZe42IeSWnaj9vUy91uzdVUJdI0pC0QsjyJfDnw/exec';
 function apiGet(action){
   return fetch(API_BASE + '?action=' + action).then(function(r){ return r.json(); });
@@ -161,7 +163,7 @@ function apiPost(action, data){
   return fetch(API_BASE, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(data)}).then(function(r){ return r.json(); });
 }
 var NAMA_LIST = ['ALMA','ANDO','ARIF','ASEP EGA','DEDE EFENDI','DEPI HARYADI','DETI','DINA','DITA','FITMAN','FIZI','FREY','GAVIN AFIF','HARIS','IMAM','JHON WAHYU','LITA','NADIA','NISA','REZA','RICKY','SANIA','SUCI','TAUFIK','YOGI'];
-var NAMES_BY_DEST = {};
+var NAMES_BY_DEST = {}; // diisi dari API getNames: {'PLTU Palabuhanratu': [...25 nama...], 'SDIT Adzkia Palabuhanratu': []}
 var NAMA_TOKO = 'Undanganplara Food';
 var cart = {};
 var cat = 'Semua';
@@ -236,6 +238,8 @@ function getNama(){
   if(s==='custom'){ return document.getElementById('namaCustom').value.trim(); }
   return s;
 }
+// Daftar nama per tujuan kirim: kalau tujuan punya daftar nama -> dropdown,
+// kalau kosong (misal SDIT Adzkia) -> kolom ketik saja.
 function getNamaList(dest){
   if (NAMES_BY_DEST && NAMES_BY_DEST[dest] && NAMES_BY_DEST[dest].length) return NAMES_BY_DEST[dest];
   if (dest === 'PLTU Palabuhanratu') return NAMA_LIST;
@@ -368,9 +372,17 @@ function showView(v){
   document.getElementById('adminView').classList.toggle('hidden', v!=='admin');
   if(v==='admin'){ if(ADMIN_LOGIN){ loadDashboard(); renderAdminMenu(); renderQrisPreview(); renderNamaAdmin(); } }
 }
+var DASH_DATE = '';
+function todayStr(){ var d = new Date(); var y=d.getFullYear(); var m=('0'+(d.getMonth()+1)).slice(-2); var day=('0'+d.getDate()).slice(-2); return y+'-'+m+'-'+day; }
+function toIDDate(iso){ var p = iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
 function loadDashboard(){
+  var input = document.getElementById('dashDate');
+  var iso = (input && input.value) ? input.value : todayStr();
+  DASH_DATE = toIDDate(iso);
   document.getElementById('dAlamat').innerHTML = '<p>Memuat dashboard...</p>';
-  apiPost('getDashboard', {user: ADMIN_USER, pass: ADMIN_PASS}).then(function(res){
+  var lbl = document.getElementById('dashDateLabel');
+  if (lbl) lbl.textContent = 'Menampilkan pesanan tanggal ' + DASH_DATE + '.';
+  apiPost('getDashboard', {user: ADMIN_USER, pass: ADMIN_PASS, date: DASH_DATE}).then(function(res){
     if(res && res.ok && res.dashboard){ renderDashboard(res.dashboard); }
     else { document.getElementById('dAlamat').innerHTML = '<p>Gagal memuat dashboard, coba refresh.</p>'; }
   }).catch(function(){ document.getElementById('dAlamat').innerHTML = '<p>Gagal memuat dashboard, coba refresh.</p>'; });
@@ -489,6 +501,9 @@ function initNamaSelect(){
 document.getElementById('footerAdmin').addEventListener('click', function(){ showView('admin'); });
 document.getElementById('btnKembaliPesan').addEventListener('click', function(){ showView('order'); });
 document.getElementById('btnTambahNama').addEventListener('click', tambahNama);
+document.getElementById('dashDate').value = todayStr();
+document.getElementById('dashDate').addEventListener('change', loadDashboard);
+document.getElementById('btnHariIni').addEventListener('click', function(){ document.getElementById('dashDate').value = todayStr(); loadDashboard(); });
 document.getElementById('btnRefreshDash').addEventListener('click', loadDashboard);
 document.getElementById('btnAdminLogin').addEventListener('click', adminLogin);
 document.getElementById('btnSimpanQris').addEventListener('click', simpanQris);

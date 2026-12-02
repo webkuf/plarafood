@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pesan Online - Undanganplara Food</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#FFF7F0;color:#222;padding-bottom:110px}
+header{background:#E84118;color:#fff;padding:20px 16px 16px;position:sticky;top:0;z-index:10}
+header h1{font-size:22px}
+header p{font-size:13px;opacity:.9;margin-top:4px}
+.tabs{display:flex;gap:8px;padding:14px 16px 6px;overflow-x:auto}
+.tabs button{flex:0 0 auto;border:1px solid #E84118;background:#fff;color:#E84118;padding:9px 16px;border-radius:999px;font-weight:700;cursor:pointer}
+.tabs button.active{background:#E84118;color:#fff}
+.grid{padding:10px 16px;display:grid;gap:12px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;justify-content:space-between;gap:12px}
+.card h3{font-size:16px}
+.card p{font-size:13px;color:#666;margin:4px 0 8px;line-height:1.4}
+.price{font-weight:800;color:#E84118}
+.qty{display:flex;align-items:center;gap:10px;align-self:center}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid #E84118;background:#fff;color:#E84118;font-size:20px;font-weight:800;cursor:pointer}
+.qty button.add{background:#E84118;color:#fff}
+.qty b{min-width:18px;text-align:center}
+.cart{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom, 0px));z-index:15;margin:10px 12px 0;background:#222;color:#fff;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.cart small{display:block;opacity:.8;font-size:12px}
+.cart b{font-size:16px}
+.cart span{background:#E84118;padding:10px 14px;border-radius:10px;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.sheet h2{font-size:19px;margin-bottom:12px}
+.sheet label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+.sheet input,.sheet select,.sheet textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.row2{display:flex;gap:8px}
+.row2 button{flex:1;padding:11px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer}
+.row2 button.active{background:#E84118;color:#fff;border-color:#E84118}
+.itemline{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed #eee}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding:12px 0}
+.btn{width:100%;background:#E84118;color:#fff;border:0;padding:14px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px}
+.btn.wa{background:#25D366}
+.btn.ghost{background:#eee;color:#222}
+.ok{text-align:center;padding:10px 0}
+.ok .big{font-size:44px}
+.hidden{display:none!important}
+.thumb{width:64px;height:64px;border-radius:12px;background:#FFE8DF;display:flex;align-items:center;justify-content:center;font-size:30px;flex:0 0 auto}
+.thumbimg{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto}
+.dash{padding:14px 16px;display:grid;gap:12px}
+.dashcard{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.dashcard h3{font-size:16px;margin-bottom:8px}
+.dashcard p{font-size:13px;color:#555;line-height:1.6}
+.sumrow{display:flex;gap:10px}
+.sumrow .dashcard{flex:1;text-align:center}
+.sumrow b{font-size:22px;color:#E84118;display:block}
+@media (min-width:768px){ .grid{grid-template-columns:1fr 1fr;max-width:900px;margin:0 auto} .dash{max-width:900px;margin:0 auto} .sheet{max-width:640px;margin:0 auto} header h1{font-size:26px} }
+.qrisbox{text-align:center;padding:12px;border:1px dashed #E84118;border-radius:12px;margin-top:10px}
+.qrisbox img{max-width:240px;width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<h1 id="toko">Undanganplara Food</h1>
+<p>Pesan online, tanpa antre WA. Pilih menu, checkout, pesanan langsung masuk ke Spreadsheet.</p>
+</header>
+<div id="orderView">
+<div class="tabs" id="tabs">
+<button class="active" data-cat="Semua">Semua</button>
+<button data-cat="Nasi">Nasi</button>
+<button data-cat="Jajanan">Jajanan</button>
+<button data-cat="Minuman">Minuman</button>
+</div>
+<div class="grid" id="grid"><p style="padding:20px;color:#888">Memuat menu...</p></div>
+<div class="cart hidden" id="cartBar">
+<div><small id="cartCount">0 item</small><b id="cartTotal">Rp 0</b></div>
+<span>Lihat Pesanan</span>
+</div>
+<div style="text-align:center;padding:18px 0 0"><button id="footerAdmin" style="background:none;border:0;color:#bbb;font-size:12px;cursor:pointer;text-decoration:underline">Login Admin</button></div>
+</div>
+<div id="adminView" class="hidden"><div class="dash" id="adminLogin"><div class="dashcard"><h3>Login Dashboard Admin</h3><p style="font-size:13px;color:#888">Masukkan username dan password admin.</p><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Username</label><input id="adminUser" placeholder="Username" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">Password</label><input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><p id="adminLoginErr" style="color:#E84118;font-size:13px;margin-top:8px"></p><button class="btn" id="btnAdminLogin">Masuk Admin</button></div></div><div class="dash hidden" id="adminContent"><div style="margin-bottom:2px"><button class="btn ghost" id="btnKembaliPesan" style="width:auto;padding:8px 14px;margin-top:0">← Kembali ke Pesan</button></div><div class="sumrow"><div class="dashcard"><b id="dTotalOrder">0</b>Total Pesanan</div><div class="dashcard"><b id="dTotalItem">0</b>Total Item</div><div class="dashcard"><b id="dTotalOmzet">Rp 0</b>Total Omzet</div></div><div class="dashcard"><h3>Per Alamat (buat yang masak)</h3><div id="dAlamat"></div></div><div class="dashcard"><h3>Per Produk</h3><div id="dProduk"></div></div><div class="dashcard"><h3>Kelola Menu - Ubah Harga & Gambar</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Ubah harga lalu klik Simpan Harga. Pilih foto baru lalu klik Simpan Gambar, foto otomatis tersimpan ke Google Drive dan langsung tampil di menu.</p><div id="dMenu"></div></div><div class="dashcard"><h3>Kelola Nama Pembeli</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Nama per tujuan kirim. PLTU punya 25 nama (muncul sebagai dropdown di checkout), SDIT Adzkia masih kosong jadi pembeli ketik sendiri. Tambah nama di sini, langsung muncul di checkout.</p><div style="display:flex;gap:6px;margin-top:6px"><select id="namaDest" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><option>PLTU Palabuhanratu</option><option>SDIT Adzkia Palabuhanratu</option></select><input id="namaBaru" placeholder="Nama baru..." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnTambahNama">Tambah</button></div><small id="stNama" style="color:#888"></small><div id="dNama" style="margin-top:8px"></div></div><div class="dashcard"><h3>Pesanan Terbaru</h3><div id="dRecent"></div><button class="btn" id="btnRefreshDash">Refresh Dashboard</button></div><div class="dashcard"><h3>Pembayaran QRIS - Upload Kode QR</h3><p style="font-size:13px;color:#888;margin-bottom:8px">Upload gambar kode QRIS di sini. Kalau pembeli pilih bayar QRIS, kode ini yang muncul di checkout.</p><div id="qrisPreview"></div><div style="display:flex;gap:6px;margin-top:6px"><input type="file" id="qrisFile" accept="image/*" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" id="btnSimpanQris">Simpan QRIS</button></div><small id="stQris" style="color:#888"></small></div></div></div>
+<div class="modal" id="modal">
+<div class="sheet">
+<div id="checkoutView">
+<h2>Checkout</h2>
+<div id="checkoutItems"></div>
+<div class="total"><span>Total</span><span id="checkoutTotal">Rp 0</span></div>
+<label>Kirim Ke</label>
+<select id="alamatSelect"><option value="">-- Pilih tujuan --</option><option>PLTU Palabuhanratu</option><option>SDIT Adzkia Palabuhanratu</option><option>Ambil Sendiri</option><option value="custom">Lainnya - ketik alamat sendiri</option></select>
+<textarea id="alamatCustom" class="hidden" rows="2" placeholder="Ketik alamat lengkap..." style="margin-top:8px"></textarea>
+<div id="namaWrap" class="hidden">
+<label>Nama Kamu</label>
+<select id="namaSelect"><option value="">-- Pilih nama --</option></select>
+<input id="namaCustom" class="hidden" placeholder="Ketik nama kamu..." style="margin-top:8px">
+</div>
+<label>No. WhatsApp (opsional, boleh kosong)</label>
+<input id="wa" inputmode="tel" placeholder="Contoh: 081234567890">
+<label>Metode Bayar</label>
+<select id="bayar"><option>COD / Bayar di tempat</option><option>QRIS</option></select>
+<div id="qrisBox" class="qrisbox hidden"><b>Scan QRIS untuk bayar</b><div id="qrisCheckoutImg" style="margin-top:8px"></div><p style="font-size:13px;color:#666;margin-top:6px">Scan kode di atas, lalu klik Pesan Sekarang.</p></div>
+<label>Catatan (opsional)</label>
+<input id="catatan" placeholder="Contoh: seblaknya jangan pedas, tanpa bawang...">
+<button class="btn" id="btnKirim">Pesan Sekarang</button>
+<button class="btn ghost" id="btnLanjut">Lanjut Pilih Menu</button>
+</div>
+<div id="suksesView" class="ok hidden">
+<div class="big">Sukses</div>
+<h2>Pesanan Terkirim!</h2>
+<p id="suksesText" style="color:#555;line-height:1.5;margin:8px 0"></p>
+<p style="font-size:13px;color:#888">Pesanan sudah tercatat di Spreadsheet. Klik tombol di bawah biar penjual langsung dapat notif WA-nya.</p>
+<a id="waLink" target="_blank"><button class="btn wa">Kirim ke WhatsApp Penjual</button></a>
+<button class="btn ghost" id="btnLagi">Pesan Lagi</button>
+</div>
+</div>
+</div>
+<script>
+var MENU = [
+{id:'N01',kategori:'Nasi',nama:'Nasi Bakar Ayam Suwir',harga:13000,deskripsi:'Nasi bakar daun pisang, ayam suwir pedas.'},
+{id:'N02',kategori:'Nasi',nama:'Nasi Bakar Teri Jengkol',harga:12000,deskripsi:'Nasi bakar daun pisang, teri dan jengkol.'},
+{id:'N03',kategori:'Nasi',nama:'Nasi Ayam Suir',harga:10000,deskripsi:'Nasi + ayam suir, lalap, telur dadar.'},
+{id:'N04',kategori:'Nasi',nama:'Chicken Karage Sambal Geprek - Nasi Daun Jeruk',harga:18000,deskripsi:'Chicken karage sambal geprek, nasi daun jeruk.'},
+{id:'N05',kategori:'Nasi',nama:'Chicken Geprek Sambel Ijo',harga:15000,deskripsi:'Chicken geprek sambel ijo, nasi.'},
+{id:'N06',kategori:'Nasi',nama:'Chicken Geprek Sambel Bawang',harga:15000,deskripsi:'Chicken geprek sambel bawang, nasi.'},
+{id:'N07',kategori:'Nasi',nama:'Chicken Geprek Sambel Geprek',harga:15000,deskripsi:'Chicken geprek sambel geprek, nasi.'},
+{id:'N08',kategori:'Nasi',nama:'Chicken Mini Crispy Saus Tomat Mayo',harga:13000,deskripsi:'Chicken mini crispy saus tomat mayo, nasi.'},
+{id:'N09',kategori:'Nasi',nama:'Chicken Mini Crispy Saus Keju',harga:13000,deskripsi:'Chicken mini crispy saus keju, nasi.'},
+{id:'N10',kategori:'Nasi',nama:'Chicken Mini Crispy Saus Mentai',harga:13000,deskripsi:'Chicken mini crispy saus mentai, nasi.'},
+{id:'N11',kategori:'Nasi',nama:'Chicken Crispy Saus Tomat Mayo',harga:15000,deskripsi:'Chicken crispy saus tomat mayo, nasi, lalap.'},
+{id:'N12',kategori:'Nasi',nama:'Chicken Crispy Sambal Mentai',harga:15000,deskripsi:'Chicken crispy sambal mentai, nasi, lalap.'},
+{id:'J01',kategori:'Jajanan',nama:'Sushi Roll Saus Mentai',harga:10000,deskripsi:'Sushi roll 5 pcs, saus mentai.'},
+{id:'J02',kategori:'Jajanan',nama:'Sushi Roll Mayonaise & Saus Tomat',harga:10000,deskripsi:'Sushi roll 5 pcs, mayonaise dan saus tomat.'},
+{id:'J03',kategori:'Jajanan',nama:'Sushi Roll Mayonaise & Saus Cabe',harga:10000,deskripsi:'Sushi roll 5 pcs, mayonaise dan saus cabe.'},
+{id:'J04',kategori:'Jajanan',nama:'Piscok Lumer isi 3',harga:10000,deskripsi:'Pisang coklat lumer, isi 3.'},
+{id:'J05',kategori:'Jajanan',nama:'Jasuke',harga:7000,deskripsi:'Jagung susu keju.'},
+{id:'J06',kategori:'Jajanan',nama:'Sosis Bakar',harga:5000,deskripsi:'Sosis bakar.'},
+{id:'J07',kategori:'Jajanan',nama:'Kentang',harga:5000,deskripsi:'Kentang goreng.'},
+{id:'J08',kategori:'Jajanan',nama:'Otak-Otak',harga:5000,deskripsi:'Otak-otak.'},
+{id:'J09',kategori:'Jajanan',nama:'Roti Bakar Matcha Keju',harga:8000,deskripsi:'Roti bakar matcha keju.'},
+{id:'J10',kategori:'Jajanan',nama:'Roti Bakar Susu Keju',harga:8000,deskripsi:'Roti bakar susu keju.'},
+{id:'J11',kategori:'Jajanan',nama:'Pisang Bakar Keju',harga:8000,deskripsi:'Pisang bakar keju.'},
+{id:'J12',kategori:'Jajanan',nama:'Basreng',harga:5000,deskripsi:'Basreng pedas gurih.'},
+{id:'J13',kategori:'Jajanan',nama:'Cilok Aci',harga:10000,deskripsi:'Cilok aci.'},
+{id:'J14',kategori:'Jajanan',nama:'Cireng Kuah Seblak',harga:7000,deskripsi:'Cireng kuah seblak.'},
+{id:'J15',kategori:'Jajanan',nama:'Seblak Ceker',harga:10000,deskripsi:'Seblak ceker.'},
+{id:'J16',kategori:'Jajanan',nama:'Seblak Mix',harga:10000,deskripsi:'Seblak mix.'},
+{id:'J17',kategori:'Jajanan',nama:'Mie Jebew',harga:10000,deskripsi:'Mie jebew pedas.'},
+{id:'J18',kategori:'Jajanan',nama:'Roti Bakar Coklat Keju',harga:8000,deskripsi:'Roti bakar coklat keju.'},
+{id:'M01',kategori:'Minuman',nama:'Es Coklat',harga:5000,deskripsi:'Es coklat dingin.'},
+{id:'M02',kategori:'Minuman',nama:'Es Matcha',harga:5000,deskripsi:'Es matcha dingin.'},
+{id:'M03',kategori:'Minuman',nama:'Es Tea',harga:5000,deskripsi:'Es teh dingin.'},
+{id:'M04',kategori:'Minuman',nama:'Es Cappuccino Cincau',harga:5000,deskripsi:'Es cappuccino cincau.'},
+{id:'M05',kategori:'Minuman',nama:'Es Milo',harga:5000,deskripsi:'Es milo dingin.'},
+{id:'M06',kategori:'Minuman',nama:'Alpukat Kocok',harga:10000,deskripsi:'Alpukat kocok.'}
+];
+var WA_PENJUAL = '6285863643303';
+var API_BASE = 'https://script.google.com/macros/s/AKfycbwd0JITI8C9AAT1P2ogXKGmmji8zv8lZe42IeSWnaj9vUy91uzdVUJdI0pC0QsjyJfDnw/exec';
+function apiGet(action){
+  return fetch(API_BASE + '?action=' + action).then(function(r){ return r.json(); });
+}
+function apiPost(action, data){
+  data = data || {};
+  data.action = action;
+  return fetch(API_BASE, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(data)}).then(function(r){ return r.json(); });
+}
+var NAMA_LIST = ['ALMA','ANDO','ARIF','ASEP EGA','DEDE EFENDI','DEPI HARYADI','DETI','DINA','DITA','FITMAN','FIZI','FREY','GAVIN AFIF','HARIS','IMAM','JHON WAHYU','LITA','NADIA','NISA','REZA','RICKY','SANIA','SUCI','TAUFIK','YOGI'];
+var NAMES_BY_DEST = {};
+var NAMA_TOKO = 'Undanganplara Food';
+var cart = {};
+var cat = 'Semua';
+var tipe = 'Antar';
+function rupiah(n){ return 'Rp ' + n.toLocaleString('id-ID'); }
+function findMenu(id){ for(var i=0;i<MENU.length;i++){ if(MENU[i].id===id) return MENU[i]; } return null; }
+function render(){
+  var grid = document.getElementById('grid');
+  var html = '';
+  var count = 0;
+  for(var i=0;i<MENU.length;i++){
+    var m = MENU[i];
+    if(cat!=='Semua' && m.kategori!==cat) continue;
+    count++;
+    var emoji = m.kategori==='Nasi' ? '🍚' : (m.kategori==='Minuman' ? '🥤' : '🌶️');
+    var img = m.gambar ? '<img class="thumbimg" src="' + m.gambar + '" alt="' + m.nama + '">' : '<div class="thumb">' + emoji + '</div>';
+    html += '<div class="card">' + img + '<div style="flex:1"><h3>' + m.nama + '</h3><p>' + m.deskripsi + '</p><span class="price">' + rupiah(m.harga) + '</span></div>';
+    html += '<div class="qty">';
+    if(cart[m.id]){ html += '<button data-act="minus" data-id="' + m.id + '">-</button><b>' + cart[m.id] + '</b>'; }
+    html += '<button class="add" data-act="plus" data-id="' + m.id + '">+</button>';
+    html += '</div></div>';
+  }
+  if(count===0){ html = '<p style="padding:20px;color:#888">Belum ada menu di kategori ini.</p>'; }
+  grid.innerHTML = html;
+  updateCart();
+}
+function getItems(){
+  var out = [];
+  for(var id in cart){ var m = findMenu(id); if(m){ out.push({id:id, nama:m.nama, harga:m.harga, qty:cart[id]}); } }
+  return out;
+}
+function getTotal(){ var items = getItems(); var s = 0; for(var i=0;i<items.length;i++){ s += items[i].harga * items[i].qty; } return s; }
+function updateCart(){
+  var items = getItems();
+  var total = getTotal();
+  var bar = document.getElementById('cartBar');
+  if(items.length===0){ bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  var qty = 0; for(var i=0;i<items.length;i++){ qty += items[i].qty; }
+  document.getElementById('cartCount').textContent = qty + ' item';
+  document.getElementById('cartTotal').textContent = rupiah(total);
+}
+function setTipe(t){ tipe = t; }
+function bukaCheckout(){
+  var items = getItems();
+  if(items.length===0) return;
+  var html = '';
+  for(var i=0;i<items.length;i++){ html += '<div class="itemline"><span>' + items[i].qty + 'x ' + items[i].nama + '</span><b>' + rupiah(items[i].harga * items[i].qty) + '</b></div>'; }
+  document.getElementById('checkoutItems').innerHTML = html;
+  document.getElementById('checkoutTotal').textContent = rupiah(getTotal());
+  document.getElementById('checkoutView').classList.remove('hidden');
+  document.getElementById('suksesView').classList.add('hidden');
+  document.getElementById('modal').classList.add('open');
+}
+function tutupModal(){ document.getElementById('modal').classList.remove('open'); }
+function sukses(res, order){
+  var btn = document.getElementById('btnKirim');
+  btn.textContent = 'Pesan Sekarang'; btn.disabled = false;
+  var orderId = (res && res.orderId) ? res.orderId : 'SB-DEMO-' + Date.now();
+  var lines = '';
+  for(var i=0;i<order.items.length;i++){ lines += '- ' + order.items[i].qty + 'x ' + order.items[i].nama + ' (' + rupiah(order.items[i].harga * order.items[i].qty) + ')\n'; }
+  var pesan = 'Halo ' + NAMA_TOKO + '! Saya ' + order.nama + ', mau pesan:\n' + lines + 'Total: ' + rupiah(order.total) + '\nTipe: ' + tipe + (order.alamat ? '\nAlamat: ' + order.alamat : '') + '\nBayar: ' + order.bayar + '\nOrder ID: ' + orderId;
+  document.getElementById('suksesText').textContent = 'Order ID: ' + orderId + ' | Total: ' + rupiah(order.total) + ' | Nama: ' + order.nama;
+  document.getElementById('waLink').href = 'https://wa.me/' + WA_PENJUAL + '?text=' + encodeURIComponent(pesan);
+  document.getElementById('checkoutView').classList.add('hidden');
+  document.getElementById('suksesView').classList.remove('hidden');
+}
+function getNama(){
+  var sel = document.getElementById('namaSelect');
+  if (sel.classList.contains('hidden')) return document.getElementById('namaCustom').value.trim();
+  var s = sel.value;
+  if(s==='custom'){ return document.getElementById('namaCustom').value.trim(); }
+  return s;
+}
+function getNamaList(dest){
+  if (NAMES_BY_DEST && NAMES_BY_DEST[dest] && NAMES_BY_DEST[dest].length) return NAMES_BY_DEST[dest];
+  if (dest === 'PLTU Palabuhanratu') return NAMA_LIST;
+  return [];
+}
+function refreshNamaOptions(){
+  var dest = getAlamat();
+  var list = getNamaList(dest);
+  var sel = document.getElementById('namaSelect');
+  var inp = document.getElementById('namaCustom');
+  if (list.length > 0) {
+    sel.innerHTML = '<option value="">-- Pilih nama --</option>';
+    for (var i = 0; i < list.length; i++) { var o = document.createElement('option'); o.value = list[i]; o.textContent = list[i]; sel.appendChild(o); }
+    var oc = document.createElement('option'); oc.value = 'custom'; oc.textContent = 'Lainnya - ketik sendiri'; sel.appendChild(oc);
+    sel.classList.remove('hidden');
+    inp.classList.add('hidden');
+    inp.value = '';
+  } else {
+    sel.classList.add('hidden');
+    sel.value = '';
+    inp.classList.remove('hidden');
+    inp.value = '';
+    inp.placeholder = 'Ketik nama kamu...';
+  }
+}
+function loadNames(){
+  apiGet('getNames').then(function(res){ if(res && res.ok && res.names){ NAMES_BY_DEST = res.names; refreshNamaOptions(); renderNamaAdmin(); } }).catch(function(){});
+}
+function getAlamat(){
+  var s = document.getElementById('alamatSelect').value;
+  if(s==='custom'){ return document.getElementById('alamatCustom').value.trim(); }
+  return s;
+}
+function kirimPesanan(){
+  var alamat = getAlamat();
+  if(!alamat){ alert('Pilih Kirim Ke dulu ya: PLTU, SDIT Adzkia, Ambil Sendiri, atau Lainnya.'); return; }
+  tipe = (alamat==='Ambil Sendiri') ? 'Ambil Sendiri' : 'Antar';
+  var nama = getNama();
+  var wa = document.getElementById('wa').value.trim();
+  if(!nama){ alert('Pilih nama dulu ya, atau pilih Lainnya lalu ketik nama.'); return; }
+  var order = {nama:nama, wa:wa, tipe:tipe, alamat:alamat, bayar:document.getElementById('bayar').value, catatan:document.getElementById('catatan').value.trim(), items:getItems(), total:getTotal()};
+  var btn = document.getElementById('btnKirim');
+  btn.textContent = 'Mengirim...'; btn.disabled = true;
+  apiPost('submitOrder', {order: order}).then(function(res){
+    if(res && res.ok){ sukses(res, order); }
+    else { alert('Gagal simpan, coba lagi ya.'); btn.textContent = 'Pesan Sekarang'; btn.disabled = false; }
+  }).catch(function(){ alert('Gagal simpan, periksa koneksi lalu coba lagi ya.'); btn.textContent = 'Pesan Sekarang'; btn.disabled = false; });
+}
+function resetSemua(){
+  cart = {};
+  tutupModal();
+  render();
+  document.getElementById('namaSelect').value = '';
+  document.getElementById('namaCustom').value = '';
+  document.getElementById('namaCustom').classList.add('hidden');
+  document.getElementById('wa').value = '';
+  document.getElementById('alamatSelect').value = '';
+  document.getElementById('alamatCustom').value = '';
+  document.getElementById('alamatCustom').classList.add('hidden');
+  document.getElementById('namaWrap').classList.add('hidden');
+  document.getElementById('catatan').value = '';
+}
+function loadMenu(){
+  render();
+  loadNames();
+  apiGet('getMenu').then(function(res){ if(res && res.ok && res.menu && res.menu.length){ MENU = res.menu; render(); } }).catch(function(){});
+  apiGet('getSettings').then(function(res){ if(res && res.ok && res.settings){ var s = res.settings; NAMA_TOKO = s.namaToko; WA_PENJUAL = s.waPenjual; QRIS_IMAGE = s.qrisImage || ''; document.getElementById('toko').textContent = NAMA_TOKO; updateQrisBox(); } }).catch(function(){});
+}
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b = e.target;
+  if(b.tagName!=='BUTTON') return;
+  var btns = document.querySelectorAll('.tabs button');
+  for(var i=0;i<btns.length;i++){ btns[i].classList.remove('active'); }
+  b.classList.add('active');
+  cat = b.getAttribute('data-cat');
+  render();
+});
+document.getElementById('grid').addEventListener('click', function(e){
+  var b = e.target;
+  if(b.tagName!=='BUTTON') return;
+  var id = b.getAttribute('data-id');
+  var act = b.getAttribute('data-act');
+  if(act==='plus'){ cart[id] = (cart[id]||0) + 1; }
+  if(act==='minus'){ cart[id] = (cart[id]||0) - 1; if(cart[id]<=0) delete cart[id]; }
+  render();
+});
+document.getElementById('cartBar').addEventListener('click', bukaCheckout);
+document.getElementById('btnKirim').addEventListener('click', kirimPesanan);
+document.getElementById('btnLanjut').addEventListener('click', tutupModal);
+document.getElementById('btnLagi').addEventListener('click', resetSemua);
+function renderNamaAdmin(){
+  var box = document.getElementById('dNama');
+  if(!box) return;
+  var html = '';
+  var dests = ['PLTU Palabuhanratu','SDIT Adzkia Palabuhanratu'];
+  for(var d=0; d<dests.length; d++){
+    var dest = dests[d];
+    var list = getNamaList(dest);
+    html += '<p style="margin-top:6px"><b>' + dest + ' (' + list.length + ' nama)</b></p>';
+    if(list.length===0){ html += '<p style="font-size:13px;color:#888">Belum ada nama — pembeli ketik sendiri.</p>'; }
+    for(var i=0;i<list.length;i++){
+      var nm = list[i];
+      html += '<div class="itemline"><span>' + nm + '</span><span><button class="btn ghost" style="width:auto;margin:0 4px 0 0;padding:6px 10px" onclick="ubahNama(\'' + dest + '\',\'' + nm + '\')">Ubah</button><button class="btn ghost" style="width:auto;margin:0;padding:6px 10px" onclick="hapusNama(\'' + dest + '\',\'' + nm + '\')">Hapus</button></span></div>';
+    }
+  }
+  box.innerHTML = html;
+}
+function tambahNama(){
+  var dest = document.getElementById('namaDest').value;
+  var nama = document.getElementById('namaBaru').value.trim();
+  var st = document.getElementById('stNama');
+  if(!nama){ alert('Ketik nama dulu ya.'); return; }
+  st.textContent = 'Menyimpan...';
+  apiPost('addName', {user: ADMIN_USER, pass: ADMIN_PASS, dest: dest, nama: nama}).then(function(res){
+    if(res && res.ok){ document.getElementById('namaBaru').value=''; st.textContent='Nama tersimpan.'; loadNames(); }
+    else { st.textContent = 'Gagal: ' + ((res && res.error) || 'coba lagi'); }
+  }).catch(function(){ st.textContent = 'Gagal simpan, coba lagi.'; });
+}
+function hapusNama(dest, nama){
+  if(!confirm('Hapus nama ' + nama + ' dari ' + dest + '?')) return;
+  apiPost('deleteName', {user: ADMIN_USER, pass: ADMIN_PASS, dest: dest, nama: nama}).then(function(res){ if(res && res.ok){ loadNames(); } else { alert('Gagal hapus nama.'); } }).catch(function(){ alert('Gagal hapus nama.'); });
+}
+function ubahNama(dest, nama){
+  var baru = prompt('Ubah nama "' + nama + '" (' + dest + ') jadi:', nama);
+  if(!baru || baru.trim() === '' || baru.trim().toUpperCase() === nama) return;
+  apiPost('renameName', {user: ADMIN_USER, pass: ADMIN_PASS, dest: dest, oldNama: nama, newNama: baru}).then(function(res){ if(res && res.ok){ loadNames(); } else { alert('Gagal ubah nama: ' + ((res && res.error) || '')); } }).catch(function(){ alert('Gagal ubah nama.'); });
+}
+function showView(v){
+  document.getElementById('orderView').classList.toggle('hidden', v!=='order');
+  document.getElementById('adminView').classList.toggle('hidden', v!=='admin');
+  if(v==='admin'){ if(ADMIN_LOGIN){ loadDashboard(); renderAdminMenu(); renderQrisPreview(); renderNamaAdmin(); } }
+}
+function loadDashboard(){
+  document.getElementById('dAlamat').innerHTML = '<p>Memuat dashboard...</p>';
+  apiPost('getDashboard', {user: ADMIN_USER, pass: ADMIN_PASS}).then(function(res){
+    if(res && res.ok && res.dashboard){ renderDashboard(res.dashboard); }
+    else { document.getElementById('dAlamat').innerHTML = '<p>Gagal memuat dashboard, coba refresh.</p>'; }
+  }).catch(function(){ document.getElementById('dAlamat').innerHTML = '<p>Gagal memuat dashboard, coba refresh.</p>'; });
+}
+function renderDashboard(d){
+  document.getElementById('dTotalOrder').textContent = d.totalOrders;
+  document.getElementById('dTotalItem').textContent = d.totalItems;
+  document.getElementById('dTotalOmzet').textContent = rupiah(d.totalRevenue);
+  var html = '';
+  for(var i=0;i<d.byAlamat.length;i++){
+    var g = d.byAlamat[i];
+    html += '<p><b>' + g.alamat + ' — ' + g.orders + ' pesanan, ' + g.items + ' item, ' + rupiah(g.revenue) + '</b><br>';
+    var prods = [];
+    for(var k in g.products){ prods.push(g.products[k] + 'x ' + k); }
+    html += 'Produk: ' + prods.join(', ') + '<br>Nama: ' + g.names.join(', ') + '</p><hr style="margin:8px 0;border:0;border-top:1px dashed #eee">';
+  }
+  document.getElementById('dAlamat').innerHTML = html || '<p>Belum ada pesanan.</p>';
+  var ph = '';
+  for(var j=0;j<d.byProduct.length;j++){ ph += '<div class="itemline"><span>' + d.byProduct[j].nama + '</span><b>' + d.byProduct[j].qty + 'x</b></div>'; }
+  document.getElementById('dProduk').innerHTML = ph || '<p>Belum ada pesanan.</p>';
+  var rh = '';
+  for(var r=0;r<d.recent.length;r++){ var o = d.recent[r]; rh += '<div class="itemline"><span>' + o.id + ' — ' + o.nama + ' (' + o.alamat + ')<br><small>' + o.items + '</small></span><span><b>' + rupiah(o.total) + '</b> <button class="btn ghost" style="width:auto;margin:0 0 0 6px;padding:6px 10px" onclick="hapusOrder(\'' + o.id + '\')">Hapus</button></span></div>'; }
+  document.getElementById('dRecent').innerHTML = rh || '<p>Belum ada pesanan.</p>';
+}
+function renderAdminMenu(){
+  var box = document.getElementById('dMenu');
+  if(!box) return;
+  var html = '';
+  for(var i=0;i<MENU.length;i++){
+    var m = MENU[i];
+    html += '<div class="itemline" style="display:block"><b>' + m.nama + '</b><br><small>Harga sekarang: ' + rupiah(m.harga) + '</small><br>';
+    html += '<div style="display:flex;gap:6px;margin-top:6px"><input type="number" id="harga-' + m.id + '" value="' + m.harga + '" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanHarga(\'' + m.id + '\')">Simpan Harga</button></div>';
+    html += '<div style="display:flex;gap:6px;margin-top:6px"><input type="file" id="foto-' + m.id + '" accept="image/*" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:8px"><button class="btn" style="width:auto;margin-top:0;padding:8px 12px" onclick="simpanGambar(\'' + m.id + '\')">Simpan Gambar</button></div>';
+    html += '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn ghost" style="width:auto;margin-top:0;padding:8px 12px" onclick="hapusGambar(\'' + m.id + '\')">Hapus Gambar</button><button class="btn ghost" style="width:auto;margin-top:0;padding:8px 12px" onclick="hapusMenu(\'' + m.id + '\')">Hapus Menu</button></div>';
+    html += '<small id="st-' + m.id + '" style="color:#888"></small></div>';
+  }
+  box.innerHTML = html;
+}
+function simpanHarga(id){
+  var v = Number(document.getElementById('harga-' + id).value) || 0;
+  var st = document.getElementById('st-' + id);
+  st.textContent = 'Menyimpan harga...';
+  apiPost('updateMenuItem', {user: ADMIN_USER, pass: ADMIN_PASS, id: id, harga: v, deskripsi: null}).then(function(res){ st.textContent = (res && res.ok) ? 'Harga tersimpan: ' + rupiah(v) : 'Gagal simpan harga.'; if(res && res.ok){ var m = findMenu(id); if(m){ m.harga = v; render(); } } }).catch(function(){ st.textContent = 'Gagal simpan harga, coba lagi.'; });
+}
+function simpanGambar(id){
+  var inp = document.getElementById('foto-' + id);
+  var st = document.getElementById('st-' + id);
+  if(!inp.files || !inp.files[0]){ alert('Pilih foto dulu ya.'); return; }
+  var f = inp.files[0];
+  st.textContent = 'Mengupload ke Google Drive...';
+  var reader = new FileReader();
+  reader.onload = function(){
+    apiPost('uploadMenuImage', {user: ADMIN_USER, pass: ADMIN_PASS, id: id, dataUrl: reader.result, filename: f.name}).then(function(res){ st.textContent = (res && res.ok) ? 'Gambar tersimpan ke Drive dan tampil di menu.' : 'Gagal upload: ' + ((res && res.error) || ''); if(res && res.ok){ var m = findMenu(id); if(m){ m.gambar = res.gambar; render(); } } }).catch(function(){ st.textContent = 'Gagal upload, coba lagi.'; });
+  };
+  reader.readAsDataURL(f);
+}
+function hapusGambar(id){
+  if(!confirm('Hapus gambar menu ini? File di Drive juga ikut dihapus.')) return;
+  var st = document.getElementById('st-' + id);
+  st.textContent = 'Menghapus gambar...';
+  apiPost('deleteMenuImage', {user: ADMIN_USER, pass: ADMIN_PASS, id: id}).then(function(res){ st.textContent = (res && res.ok) ? 'Gambar dihapus.' : 'Gagal hapus gambar.'; if(res && res.ok){ var m = findMenu(id); if(m){ m.gambar = ''; render(); } } }).catch(function(){ st.textContent = 'Gagal hapus gambar, coba lagi.'; });
+}
+function hapusMenu(id){
+  if(!confirm('Hapus menu ini dari tampilan pelanggan? Bisa dikembalikan lewat Spreadsheet (kolom Aktif).')) return;
+  var st = document.getElementById('st-' + id);
+  st.textContent = 'Menghapus menu...';
+  apiPost('deleteMenuItem', {user: ADMIN_USER, pass: ADMIN_PASS, id: id}).then(function(res){ st.textContent = (res && res.ok) ? 'Menu dihapus dari tampilan pelanggan.' : 'Gagal hapus menu.'; if(res && res.ok){ loadMenu(); renderAdminMenu(); } }).catch(function(){ st.textContent = 'Gagal hapus menu, coba lagi.'; });
+}
+function hapusOrder(id){
+  if(!confirm('Hapus pesanan ' + id + ' dari Spreadsheet?')) return;
+  apiPost('deleteOrder', {user: ADMIN_USER, pass: ADMIN_PASS, id: id}).then(function(res){ if(res && res.ok){ loadDashboard(); } else { alert('Gagal hapus pesanan.'); } }).catch(function(){ alert('Gagal hapus pesanan.'); });
+}
+var ADMIN_LOGIN = false;
+var ADMIN_USER = '';
+var ADMIN_PASS = '';
+var QRIS_IMAGE = '';
+function adminLogin(){
+  var u = document.getElementById('adminUser').value.trim();
+  var pw = document.getElementById('adminPass').value;
+  apiPost('checkAdmin', {user: u, pass: pw}).then(function(res){
+    if(res && res.ok){ ADMIN_LOGIN = true; ADMIN_USER = u; ADMIN_PASS = pw; document.getElementById('adminLogin').classList.add('hidden'); document.getElementById('adminContent').classList.remove('hidden'); loadDashboard(); renderAdminMenu(); renderQrisPreview(); renderNamaAdmin(); }
+    else { document.getElementById('adminLoginErr').textContent = 'Username atau password salah.'; }
+  }).catch(function(){ document.getElementById('adminLoginErr').textContent = 'Gagal login, coba lagi.'; });
+}
+function renderQrisPreview(){
+  var box = document.getElementById('qrisPreview');
+  if(!box) return;
+  box.innerHTML = QRIS_IMAGE ? '<img src="' + QRIS_IMAGE + '" style="max-width:240px;width:100%;border-radius:8px">' : '<p>Belum ada kode QRIS. Upload dulu ya.</p>';
+}
+function simpanQris(){
+  var inp = document.getElementById('qrisFile');
+  var st = document.getElementById('stQris');
+  if(!inp.files || !inp.files[0]){ alert('Pilih gambar QRIS dulu ya.'); return; }
+  var f = inp.files[0];
+  st.textContent = 'Mengupload QRIS ke Google Drive...';
+  var reader = new FileReader();
+  reader.onload = function(){
+    apiPost('uploadQrisImage', {user: ADMIN_USER, pass: ADMIN_PASS, dataUrl: reader.result, filename: f.name}).then(function(res){ if(res && res.ok){ QRIS_IMAGE = res.qrisImage; renderQrisPreview(); updateQrisBox(); st.textContent = 'Kode QRIS tersimpan.'; } else { st.textContent = 'Gagal upload: ' + ((res && res.error) || ''); } }).catch(function(){ st.textContent = 'Gagal upload, coba lagi.'; });
+  };
+  reader.readAsDataURL(f);
+}
+function updateQrisBox(){
+  var bayar = document.getElementById('bayar').value;
+  var box = document.getElementById('qrisBox');
+  if(bayar === 'QRIS'){
+    box.classList.remove('hidden');
+    document.getElementById('qrisCheckoutImg').innerHTML = QRIS_IMAGE ? '<img src="' + QRIS_IMAGE + '" style="max-width:240px;width:100%;border-radius:8px">' : '<p style="font-size:13px;color:#888">Kode QRIS belum diupload admin.</p>';
+  } else { box.classList.add('hidden'); }
+}
+function initNamaSelect(){
+  var sel = document.getElementById('namaSelect');
+  sel.addEventListener('change', function(){ document.getElementById('namaCustom').classList.toggle('hidden', sel.value!=='custom'); });
+  document.getElementById('alamatSelect').addEventListener('change', function(){ var s = document.getElementById('alamatSelect'); document.getElementById('alamatCustom').classList.toggle('hidden', s.value!=='custom'); document.getElementById('namaWrap').classList.toggle('hidden', s.value===''); refreshNamaOptions(); });
+  refreshNamaOptions();
+}
+document.getElementById('footerAdmin').addEventListener('click', function(){ showView('admin'); });
+document.getElementById('btnKembaliPesan').addEventListener('click', function(){ showView('order'); });
+document.getElementById('btnTambahNama').addEventListener('click', tambahNama);
+document.getElementById('btnRefreshDash').addEventListener('click', loadDashboard);
+document.getElementById('btnAdminLogin').addEventListener('click', adminLogin);
+document.getElementById('btnSimpanQris').addEventListener('click', simpanQris);
+document.getElementById('bayar').addEventListener('change', updateQrisBox);
+initNamaSelect();
+loadMenu();
+</script>
+</body>
+</html>
